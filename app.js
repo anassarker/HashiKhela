@@ -68,7 +68,7 @@ function downloadCard(emoji, linesText) {
 
 /* ---------- Daily card ---------- */
 const DAILY = [
-  { e: "🧠", t: "আজকের মজা: ১৩টা কুইজ আর ৬০টা ধাঁধা!", p: "যেকোনো একটা খেলো, বন্ধুদেরও পাঠিয়ে দাও!", v: "quiz" },
+  { e: "🧠", t: "আজকের মজা: ১০১৩টা কুইজ আর ৬০টা ধাঁধা!", p: "যেকোনো একটা খেলো, বন্ধুদেরও পাঠিয়ে দাও!", v: "quiz" },
   { e: "❤️", t: "আজকের মজা: লাভ % টেস্ট", p: "ক্রাশের নাম দিয়ে দেখো তো কত আসে!", v: "love" },
   { e: "✨", t: "আজকের মজা: নামের গোপন টেস্ট", p: "তোমার নাম আজ তোমার ভাগ্য সম্পর্কে কী বলছে?", v: "name" },
   { e: "👯", t: "আজকের মজা: বন্ধু টেস্ট", p: "নিজের কুইজ বানাও, দেখো কে তোমাকে সবচেয়ে ভালো চেনে!", v: "friend" }
@@ -125,21 +125,51 @@ const QUIZ = [
 const ALL_QUIZZES = [
   { id:"personality", e:"🧠", title:"তুমি কোন টাইপের মানুষ?", desc:"৮টা প্রশ্নে জেনে নাও তোমার আসল টাইপ",
     grad:"linear-gradient(140deg,#7c3aed,#b04dff)", questions:QUIZ, results:TYPES },
-  ...EXTRA_QUIZZES
+  ...EXTRA_QUIZZES,
+  ...GENERATED_QUIZZES
 ];
 let currentQuiz = null, quizIdx = 0, quizScore = {};
+let quizListShown = 60, quizSearch = "";
 function renderQuizList() {
   currentQuiz = null;
-  $("quizBox").innerHTML = `<p class="sub">যেকোনো একটা বেছে নাও, সবগুলোই মজার! মোট ${ALL_QUIZZES.length}টা কুইজ আছে।</p>
-    <div class="quiz-list">${ALL_QUIZZES.map((q) => `
-      <button class="quiz-item" type="button" data-start-quiz="${q.id}">
-        <span class="qi-emoji">${q.e}</span>
-        <span><strong>${q.title}</strong><small>${q.desc}</small></span>
+  quizListShown = 60;
+  $("quizBox").innerHTML = `
+    <p class="sub">মোট <strong>${ALL_QUIZZES.length}টা</strong> মজার কুইজ! খুঁজে নাও বা যেকোনো একটা খেলো।</p>
+    <div class="link-box" style="margin:0 0 14px">
+      <input id="quizSearch" type="text" placeholder="কুইজ খুঁজো... যেমন: প্রাণী, খাবার, প্রেম">
+      <button type="button" id="randomQuiz">🎲 যেকোনো একটা</button>
+    </div>
+    <div class="quiz-list" id="quizList"></div>
+    <div style="text-align:center;margin-top:16px">
+      <button class="again-btn" type="button" id="moreQuizzes">আরো কুইজ দেখাও ↓</button>
+    </div>`;
+  const draw = () => {
+    const q = quizSearch.trim();
+    const filtered = q ? ALL_QUIZZES.filter((x) => (x.title + x.desc).includes(q)) : ALL_QUIZZES;
+    $("quizList").innerHTML = filtered.slice(0, quizListShown).map((x) => `
+      <button class="quiz-item" type="button" data-start-quiz="${x.id}">
+        <span class="qi-emoji">${x.e}</span>
+        <span><strong>${x.title}</strong><small>${x.desc}</small></span>
         <span class="qi-play">খেলো ▶</span>
-      </button>`).join("")}</div>`;
+      </button>`).join("") || `<p class="sub">এই নামে কোনো কুইজ পাওয়া যায়নি 🙈</p>`;
+    $("moreQuizzes").hidden = filtered.length <= quizListShown;
+    $("moreQuizzes").textContent = `আরো কুইজ দেখাও ↓ (${Math.min(quizListShown, filtered.length)}/${filtered.length})`;
+  };
+  draw();
+  $("quizSearch").addEventListener("input", (e) => { quizSearch = e.target.value; quizListShown = 60; draw(); });
+  $("moreQuizzes").addEventListener("click", () => { quizListShown += 60; draw(); });
+  $("randomQuiz").addEventListener("click", () => {
+    const pickQ = ALL_QUIZZES[Math.floor(Math.random() * ALL_QUIZZES.length)];
+    startQuiz(pickQ.id);
+  });
 }
 function startQuiz(id) {
-  currentQuiz = ALL_QUIZZES.find((q) => q.id === id) || ALL_QUIZZES[0];
+  if (id && id.startsWith("gen-")) {
+    const [, ti, si] = id.split("-").map(Number);
+    currentQuiz = buildGeneratedQuiz(ti, si);
+  } else {
+    currentQuiz = ALL_QUIZZES.find((q) => q.id === id) || ALL_QUIZZES[0];
+  }
   quizIdx = 0;
   quizScore = {};
   Object.keys(currentQuiz.results).forEach((k) => { quizScore[k] = 0; });
