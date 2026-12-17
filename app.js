@@ -68,7 +68,7 @@ function downloadCard(emoji, linesText) {
 
 /* ---------- Daily card ---------- */
 const DAILY = [
-  { e: "🧠", t: "আজকের মজা: ১০১৩টা কুইজ আর ৬০টা ধাঁধা!", p: "যেকোনো একটা খেলো, বন্ধুদেরও পাঠিয়ে দাও!", v: "quiz" },
+  { e: "🧠", t: "আজকের মজা: হাজারটা কুইজ আর ধাঁধা!", p: "যেকোনো একটা খেলো, বন্ধুদেরও পাঠিয়ে দাও!", v: "quiz" },
   { e: "❤️", t: "আজকের মজা: লাভ % টেস্ট", p: "ক্রাশের নাম দিয়ে দেখো তো কত আসে!", v: "love" },
   { e: "✨", t: "আজকের মজা: নামের গোপন টেস্ট", p: "তোমার নাম আজ তোমার ভাগ্য সম্পর্কে কী বলছে?", v: "name" },
   { e: "👯", t: "আজকের মজা: বন্ধু টেস্ট", p: "নিজের কুইজ বানাও, দেখো কে তোমাকে সবচেয়ে ভালো চেনে!", v: "friend" }
@@ -454,3 +454,14 @@ function renderFriendResult() {
 
 /* ---------- Boot: open friend test directly if link has ?bondhu= ---------- */
 if (new URLSearchParams(location.search).get("bondhu")) show("friend");
+
+/* Live counts on homepage (auto-updates as content grows) */
+(function counts() {
+  const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+  const total = 13 + GENERATED_QUIZZES.length;
+  const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
+  set("statQuiz", `🧠 ${bn(total)}টা মজার কুইজ`);
+  set("statRiddle", `🧩 ${bn(RIDDLES.length)}টা ধাঁধা`);
+  set("cardQuizTitle", `মজার কুইজ (${bn(total)}টা!)`);
+  set("cardRiddleTitle", `মজার ধাঁধা (${bn(RIDDLES.length)}টা!)`);
+})();
