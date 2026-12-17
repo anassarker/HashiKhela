@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>HashiKhela · হাসিখেলা · মজার কুইজ, লাভ % ও নাম টেস্ট</title>
+<meta name="description" content="হাসিখেলা: বাংলায় মজার পার্সোনালিটি কুইজ, লাভ ক্যালকুলেটর, নামের টেস্ট আর বন্ধু টেস্ট। ফলাফল শেয়ার করুন ফেসবুক ও হোয়াটসঅ্যাপে।">
+<meta property="og:title" content="HashiKhela · হাসিখেলা">
+<meta property="og:description" content="তুমি কোন টাইপের মানুষ? লাভ % কত? বন্ধুরা তোমাকে কতটা চেনে? মজার টেস্ট খেলো আর শেয়ার করো!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hashikhela.pages.dev/">
+<link rel="canonical" href="https://hashikhela.pages.dev/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#" data-nav="home">
+    <span class="brand-emoji">😂</span>
+    <span class="brand-name">Hashi<span>Khela</span></span>
+    <span class="brand-bn">হাসিখেলা</span>
+  </a>
+  <nav class="topnav">
+    <button data-nav="quiz" type="button">🧠 কুইজ</button>
+    <button data-nav="love" type="button">❤️ লাভ %</button>
+    <button data-nav="name" type="button">✨ নাম টেস্ট</button>
+    <button data-nav="friend" type="button">👯 বন্ধু টেস্ট</button>
+  </nav>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="view-home" class="view">
+    <div class="hero">
+      <h1>খেলো, হাসো,<br>বন্ধুদের পাঠাও! 🎉</h1>
+      <p>বাংলায় মজার কুইজ আর টেস্ট। কোনো লগইন নেই, কোনো বিজ্ঞাপন নেই, শুধু মজা।</p>
+      <div class="hero-stats">
+        <span>🧠 পার্সোনালিটি কুইজ</span><span>❤️ লাভ %</span><span>✨ নাম টেস্ট</span><span>👯 বন্ধু টেস্ট</span>
+      </div>
+    </div>
+
+    <div class="daily-card" id="dailyCard"></div>
+
+    <div class="cards">
+      <button class="game-card g1" data-nav="quiz" type="button">
+        <span class="gc-emoji">🧠</span>
+        <strong>তুমি কোন টাইপের মানুষ?</strong>
+        <small>৮টা প্রশ্নের উত্তর দাও, জেনে নাও তোমার আসল টাইপ</small>
+        <span class="gc-play">খেলো ▶</span>
+      </button>
+      <button class="game-card g2" data-nav="love" type="button">
+        <span class="gc-emoji">❤️</span>
+        <strong>লাভ ক্যালকুলেটর</strong>
+        <small>দুই নাম দিলেই প্রেমের শতাংশ বেরিয়ে আসবে</small>
+        <span class="gc-play">খেলো ▶</span>
+      </button>
+      <button class="game-card g3" data-nav="name" type="button">
+        <span class="gc-emoji">✨</span>
+        <strong>নামের গোপন টেস্ট</strong>
+        <small>তোমার নাম বলবে তোমার স্বভাব, লাকি নম্বর আর আজকের ভাগ্য</small>
+        <span class="gc-play">খেলো ▶</span>
+      </button>
+      <button class="game-card g4" data-nav="friend" type="button">
+        <span class="gc-emoji">👯</span>
+        <strong>বন্ধু টেস্ট</strong>
+        <small>নিজের কুইজ বানিয়ে লিংক পাঠাও, দেখো বন্ধুরা কত স্কোর করে</small>
+        <span class="gc-play">খেলো ▶</span>
+      </button>
+    </div>
+
+    <p class="fun-note">সব ফলাফলই মজার জন্য, সিরিয়াস সিদ্ধান্তের জন্য নয় 😄</p>
+  </section>
+
+  <!-- PERSONALITY QUIZ -->
+  <section id="view-quiz" class="view" hidden>
+    <div class="panel">
+      <h2>🧠 তুমি কোন টাইপের মানুষ?</h2>
+      <div id="quizBox"></div>
+    </div>
+  </section>
+
+  <!-- LOVE -->
+  <section id="view-love" class="view" hidden>
+    <div class="panel">
+      <h2>❤️ লাভ ক্যালকুলেটর</h2>
+      <p class="sub">দুজনের নাম লেখো, প্রেমের শতাংশ দেখো!</p>
+      <label>তোমার নাম</label>
+      <input id="loveName1" type="text" maxlength="40" placeholder="যেমন: রাহিম">
+      <div class="heart-mid">💘</div>
+      <label>তার নাম</label>
+      <input id="loveName2" type="text" maxlength="40" placeholder="যেমন: সুমাইয়া">
+      <button id="loveBtn" class="big-btn pink" type="button">প্রেম মাপো ❤️</button>
+      <div id="loveResult"></div>
+    </div>
+  </section>
+
+  <!-- NAME TEST -->
+  <section id="view-name" class="view" hidden>
+    <div class="panel">
+      <h2>✨ নামের গোপন টেস্ট</h2>
+      <p class="sub">নাম লিখলেই জানতে পারবে তোমার স্বভাব, লাকি নম্বর, লাকি রং আর আজকের ভাগ্য।</p>
+      <label>তোমার নাম</label>
+      <input id="nameInput" type="text" maxlength="40" placeholder="যেমন: হেক্সা">
+      <button id="nameBtn" class="big-btn purple" type="button">টেস্ট করো ✨</button>
+      <div id="nameResult"></div>
+    </div>
+  </section>
+
+  <!-- FRIEND TEST -->
+  <section id="view-friend" class="view" hidden>
+    <div class="panel">
+      <h2>👯 বন্ধু টেস্ট</h2>
+      <div id="friendBox"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>HashiKhela · হাসিখেলা · বাংলাদেশের জন্য মজার ওয়েবসাইট 🇧🇩</p>
+  <p class="foot-small">সব টেস্ট শুধুই বিনোদনের জন্য। তোমার তথ্য সার্ভারে যায় না, সব হিসাব তোমার ফোনেই হয়।</p>
+</footer>
+
+<div id="toast" class="toast" hidden></div>
+<canvas id="shareCanvas" width="1080" height="1080" hidden></canvas>
+
+<script src="app.js"></script>
+</body>
+</html>
