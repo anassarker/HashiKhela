@@ -19,7 +19,8 @@ const pick = (arr, seed) => arr[seed % arr.length];
 function show(view) {
   document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "view-" + view; });
   window.scrollTo({ top: 0, behavior: "smooth" });
-  if (view === "quiz") startQuiz();
+  if (view === "quiz") renderQuizList();
+  if (view === "riddle") startRiddles();
   if (view === "friend") startFriend();
 }
 document.addEventListener("click", (e) => {
@@ -67,7 +68,7 @@ function downloadCard(emoji, linesText) {
 
 /* ---------- Daily card ---------- */
 const DAILY = [
-  { e: "🧠", t: "আজকের মজা: তুমি কোন টাইপের মানুষ?", p: "৮টা প্রশ্ন, ১ মিনিট। বন্ধুদেরও পাঠিয়ে দাও!", v: "quiz" },
+  { e: "🧠", t: "আজকের মজা: ১৩টা কুইজ আর ৬০টা ধাঁধা!", p: "যেকোনো একটা খেলো, বন্ধুদেরও পাঠিয়ে দাও!", v: "quiz" },
   { e: "❤️", t: "আজকের মজা: লাভ % টেস্ট", p: "ক্রাশের নাম দিয়ে দেখো তো কত আসে!", v: "love" },
   { e: "✨", t: "আজকের মজা: নামের গোপন টেস্ট", p: "তোমার নাম আজ তোমার ভাগ্য সম্পর্কে কী বলছে?", v: "name" },
   { e: "👯", t: "আজকের মজা: বন্ধু টেস্ট", p: "নিজের কুইজ বানাও, দেখো কে তোমাকে সবচেয়ে ভালো চেনে!", v: "friend" }
@@ -121,42 +122,115 @@ const QUIZ = [
     ["নিজের কিছু একটা গড়ে তোলা", "leader"], ["প্রিয় মানুষদের নিয়ে হাসিখুশি থাকা", "hasi"],
     ["শান্ত, গোছানো, নিজের মতো জীবন", "chinta"], ["সারা দেশ/বিশ্ব ঘুরে বেড়ানো", "adventure"]] }
 ];
-let quizIdx = 0, quizScore = {};
-function startQuiz() {
-  quizIdx = 0; quizScore = { leader: 0, hasi: 0, chinta: 0, adventure: 0 };
+const ALL_QUIZZES = [
+  { id:"personality", e:"🧠", title:"তুমি কোন টাইপের মানুষ?", desc:"৮টা প্রশ্নে জেনে নাও তোমার আসল টাইপ",
+    grad:"linear-gradient(140deg,#7c3aed,#b04dff)", questions:QUIZ, results:TYPES },
+  ...EXTRA_QUIZZES
+];
+let currentQuiz = null, quizIdx = 0, quizScore = {};
+function renderQuizList() {
+  currentQuiz = null;
+  $("quizBox").innerHTML = `<p class="sub">যেকোনো একটা বেছে নাও, সবগুলোই মজার! মোট ${ALL_QUIZZES.length}টা কুইজ আছে।</p>
+    <div class="quiz-list">${ALL_QUIZZES.map((q) => `
+      <button class="quiz-item" type="button" data-start-quiz="${q.id}">
+        <span class="qi-emoji">${q.e}</span>
+        <span><strong>${q.title}</strong><small>${q.desc}</small></span>
+        <span class="qi-play">খেলো ▶</span>
+      </button>`).join("")}</div>`;
+}
+function startQuiz(id) {
+  currentQuiz = ALL_QUIZZES.find((q) => q.id === id) || ALL_QUIZZES[0];
+  quizIdx = 0;
+  quizScore = {};
+  Object.keys(currentQuiz.results).forEach((k) => { quizScore[k] = 0; });
   renderQuizQ();
 }
 function renderQuizQ() {
   const box = $("quizBox");
-  if (quizIdx >= QUIZ.length) {
+  const questions = currentQuiz.questions;
+  if (quizIdx >= questions.length) {
     const winner = Object.entries(quizScore).sort((a, b) => b[1] - a[1])[0][0];
-    const t = TYPES[winner];
-    const text = `আমি ${t.e} ${t.name}! তুমি কোন টাইপের মানুষ? হাসিখেলায় টেস্ট করো 😂`;
-    box.innerHTML = `<div class="result-card" style="background:${t.grad}">
+    const t = currentQuiz.results[winner];
+    const text = `${currentQuiz.title} আমি ${t.e} ${t.name}! তোমার কী আসে? হাসিখেলায় টেস্ট করো 😂`;
+    box.innerHTML = `<div class="result-card" style="background:${t.grad || currentQuiz.grad}">
         <div class="r-emoji">${t.e}</div>
-        <p>তুমি হলে...</p><h3>${t.name}</h3><p>${t.desc}</p>
-        <div class="result-tags">${t.tags.map((x) => `<span>${x}</span>`).join("")}</div>
+        <p>${currentQuiz.title}</p><h3>${t.name}</h3><p>${t.desc}</p>
+        <div class="result-tags">${(t.tags || []).map((x) => `<span>${x}</span>`).join("")}</div>
         ${shareRow(text)}
-        <div class="share-row"><button class="dl" type="button" data-download="${t.e}" data-lines="আমি ${t.name}!|তুমি কোন টাইপের মানুষ?">📸 ছবি ডাউনলোড</button></div>
+        <div class="share-row"><button class="dl" type="button" data-download="${t.e}" data-lines="আমি ${t.name}!|${currentQuiz.title}">📸 ছবি ডাউনলোড</button></div>
       </div>
-      <div style="text-align:center"><button class="again-btn" type="button" onclick="startQuiz()">আবার খেলো ↻</button></div>`;
+      <div style="text-align:center">
+        <button class="again-btn" type="button" data-start-quiz="${currentQuiz.id}">আবার খেলো ↻</button>
+        <button class="again-btn" type="button" id="allQuizzes">সব কুইজ দেখো 🧠</button>
+      </div>`;
+    $("allQuizzes").addEventListener("click", renderQuizList);
     return;
   }
-  const item = QUIZ[quizIdx];
+  const item = questions[quizIdx];
   box.innerHTML = `
-    <div class="q-count">প্রশ্ন ${quizIdx + 1} / ${QUIZ.length}</div>
-    <div class="progress"><div style="width:${(quizIdx / QUIZ.length) * 100}%"></div></div>
+    <div class="q-count">${currentQuiz.e} ${currentQuiz.title} · প্রশ্ন ${quizIdx + 1} / ${questions.length}</div>
+    <div class="progress"><div style="width:${(quizIdx / questions.length) * 100}%"></div></div>
     <div class="q-text">${item.q}</div>
     <div class="options">${item.o.map(([label, type]) =>
-      `<button class="option-btn" type="button" data-quiz="${type}">${label}</button>`).join("")}</div>`;
+      `<button class="option-btn" type="button" data-quiz="${type}">${label}</button>`).join("")}</div>
+    <div style="text-align:center"><button class="again-btn" type="button" id="backQuizzes">← সব কুইজ</button></div>`;
+  $("backQuizzes").addEventListener("click", renderQuizList);
 }
 document.addEventListener("click", (e) => {
+  const start = e.target.closest("[data-start-quiz]");
+  if (start) { startQuiz(start.dataset.startQuiz); return; }
   const b = e.target.closest("[data-quiz]");
-  if (!b) return;
+  if (!b || !currentQuiz) return;
   quizScore[b.dataset.quiz]++;
   quizIdx++;
   renderQuizQ();
 });
+
+/* ---------- Riddles ---------- */
+let riddleOrder = [], riddleIdx = 0, riddleRight = 0, riddleSeen = 0, riddleRevealed = false;
+function startRiddles() {
+  riddleOrder = RIDDLES.map((_, i) => i).sort(() => Math.random() - 0.5);
+  riddleIdx = 0; riddleRight = 0; riddleSeen = 0;
+  renderRiddle();
+}
+function renderRiddle() {
+  const box = $("riddleBox");
+  if (riddleIdx >= riddleOrder.length) {
+    const text = `আমি হাসিখেলার ধাঁধায় ${RIDDLES.length}টার মধ্যে ${riddleRight}টা পেরেছি! তুমি কয়টা পারবে? 🧩`;
+    box.innerHTML = `<div class="result-card" style="background:linear-gradient(140deg,#2563eb,#00a896)">
+        <div class="r-emoji">🏆</div><h3>সব ধাঁধা শেষ!</h3>
+        <div class="result-big">${riddleRight}/${RIDDLES.length}</div>
+        <p>${riddleRight >= 45 ? "তুমি ধাঁধার রাজা/রানি! 👑" : riddleRight >= 30 ? "দারুণ বুদ্ধি তোমার! 😍" : riddleRight >= 15 ? "ভালোই পারো, আরেকবার চেষ্টা করো 😄" : "আবার খেললেই ভালো হবে! 💪"}</p>
+        ${shareRow(text)}
+      </div>
+      <div style="text-align:center"><button class="again-btn" type="button" id="riddleAgain">আবার খেলো ↻</button></div>`;
+    $("riddleAgain").addEventListener("click", startRiddles);
+    return;
+  }
+  riddleRevealed = false;
+  const [q, a] = RIDDLES[riddleOrder[riddleIdx]];
+  box.innerHTML = `
+    <div class="riddle-score">
+      <span>🧩 ধাঁধা ${riddleIdx + 1} / ${RIDDLES.length}</span>
+      <span>✅ পেরেছো: ${riddleRight}</span>
+    </div>
+    <div class="progress"><div style="width:${(riddleIdx / RIDDLES.length) * 100}%"></div></div>
+    <div class="riddle-q">${q}</div>
+    <div id="riddleAnswer"></div>
+    <button class="big-btn teal" type="button" id="revealBtn">উত্তর দেখাও 👀</button>`;
+  $("revealBtn").addEventListener("click", () => {
+    if (riddleRevealed) return;
+    riddleRevealed = true;
+    $("riddleAnswer").innerHTML = `<div class="riddle-a">উত্তর: ${a}</div>
+      <div class="share-row">
+        <button type="button" id="riddleYes" style="background:#22b45e">✅ আমি পেরেছিলাম</button>
+        <button type="button" id="riddleNo" style="background:#ff4d7e">❌ পারিনি</button>
+      </div>`;
+    $("revealBtn").hidden = true;
+    $("riddleYes").addEventListener("click", () => { riddleRight++; riddleIdx++; renderRiddle(); });
+    $("riddleNo").addEventListener("click", () => { riddleIdx++; renderRiddle(); });
+  });
+}
 
 /* ---------- Love calculator ---------- */
 $("loveBtn").addEventListener("click", () => {
