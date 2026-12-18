@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anassarker.github.io/HashiKhela/sitemap.xml
+Sitemap: https://hashikhela.pages.dev/sitemap.xml

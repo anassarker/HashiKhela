@@ -466,7 +466,7 @@ if (new URLSearchParams(location.search).get("bondhu")) show("friend");
 /* Live counts on homepage (auto-updates as content grows) */
 (function counts() {
   const bn = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
-  const total = 13 + GENERATED_QUIZZES.length;
+  const total = 21 + GENERATED_QUIZZES.length;
   const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
   set("statQuiz", `🧠 ${bn(total)}টা মজার কুইজ`);
   set("statRiddle", `🧩 ${bn(RIDDLES.length)}টা ধাঁধা`);
