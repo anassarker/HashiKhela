@@ -273,15 +273,21 @@ $("loveBtn").addEventListener("click", () => {
               pct >= 60 ? "ভালোই মিল আছে, একটু যত্ন নিলেই জমে যাবে 🥰" :
                           "মিল কম হলেও চেষ্টা করলে সব হয়! 💪";
   const hearts = "❤️".repeat(Math.max(1, Math.round(pct / 20)));
+  const note = LOVE_NOTES[hashCode(key + pct) % LOVE_NOTES.length];
   const text = `${n1} ❤️ ${n2} = ${pct}% প্রেম! তোমাদের কত আসে? হাসিখেলায় মাপো 😍`;
   $("loveResult").innerHTML = `<div class="result-card" style="background:linear-gradient(140deg,#ff4d7e,#b04dff)">
       <p><strong>${esc(n1)}</strong> 💘 <strong>${esc(n2)}</strong></p>
       <div class="result-big">${pct}%</div>
       <div style="font-size:26px">${hearts}</div>
       <p>${msg}</p>
+      <div class="love-note"><div class="love-note-label">💌 তোমাদের জন্য মিষ্টি নোট</div><span id="loveNoteText">${note}</span></div>
+      <div class="share-row"><button class="dl" type="button" id="moreNote">আরেকটা নোট 💌</button></div>
       ${shareRow(text)}
       <div class="share-row"><button class="dl" type="button" data-download="❤️" data-lines="${esc(n1)} + ${esc(n2)}|প্রেম ${pct}%">📸 ছবি ডাউনলোড</button></div>
     </div>`;
+  $("moreNote").addEventListener("click", () => {
+    $("loveNoteText").textContent = LOVE_NOTES[Math.floor(Math.random() * LOVE_NOTES.length)];
+  });
 });
 
 /* ---------- Name test ---------- */
@@ -439,6 +445,8 @@ function renderFriendResult() {
       <div class="result-big">${score}/${total}</div>
       <div class="score-dots">${dots}</div>
       <p>${msg}</p>
+      <div class="love-note"><div class="love-note-label">💌 তোমাদের জন্য মিষ্টি নোট</div><span id="loveNoteText">${note}</span></div>
+      <div class="share-row"><button class="dl" type="button" id="moreNote">আরেকটা নোট 💌</button></div>
       ${shareRow(text)}
     </div>
     <div style="text-align:center">
