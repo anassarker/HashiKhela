@@ -280,8 +280,8 @@ $("loveBtn").addEventListener("click", () => {
       <div class="result-big">${pct}%</div>
       <div style="font-size:26px">${hearts}</div>
       <p>${msg}</p>
-      <div class="love-note"><div class="love-note-label">📖 কবির কথা</div><span id="loveNoteText">${note}</span></div>
-      <div class="share-row"><button class="dl" type="button" id="moreNote">আরেকটা কবির কথা 📖</button></div>
+      <div class="love-note"><div class="love-note-label">💌 প্রেমের লাইন</div><span id="loveNoteText">${note}</span></div>
+      <div class="share-row"><button class="dl" type="button" id="moreNote">আরেকটা লাইন 💌</button></div>
       ${shareRow(text)}
       <div class="share-row"><button class="dl" type="button" data-download="❤️" data-lines="${esc(n1)} + ${esc(n2)}|প্রেম ${pct}%">📸 ছবি ডাউনলোড</button></div>
     </div>`;
@@ -445,8 +445,8 @@ function renderFriendResult() {
       <div class="result-big">${score}/${total}</div>
       <div class="score-dots">${dots}</div>
       <p>${msg}</p>
-      <div class="love-note"><div class="love-note-label">📖 কবির কথা</div><span id="loveNoteText">${note}</span></div>
-      <div class="share-row"><button class="dl" type="button" id="moreNote">আরেকটা কবির কথা 📖</button></div>
+      <div class="love-note"><div class="love-note-label">💌 প্রেমের লাইন</div><span id="loveNoteText">${note}</span></div>
+      <div class="share-row"><button class="dl" type="button" id="moreNote">আরেকটা লাইন 💌</button></div>
       ${shareRow(text)}
     </div>
     <div style="text-align:center">
