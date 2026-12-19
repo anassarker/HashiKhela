@@ -348,7 +348,6 @@ $("loveBtn").addEventListener("click", () => {
   $("loveResult").innerHTML = `<div class="result-card" style="background:linear-gradient(140deg,#ff4d7e,#b04dff)">
       <p><strong>${esc(n1)}</strong> 💘 <strong>${esc(n2)}</strong></p>
       <div class="result-big">${pct}%</div>
-      ${breakdown}
       <div style="font-size:26px">${hearts}</div>
       <p>${msg}</p>
       <div class="love-note"><div class="love-note-label">💌 প্রেমের লাইন</div><span id="loveNoteText">${note}</span></div>
