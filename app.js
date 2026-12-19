@@ -19,6 +19,7 @@ const pick = (arr, seed) => arr[seed % arr.length];
 function show(view) {
   document.querySelectorAll(".view").forEach((v) => { v.hidden = v.id !== "view-" + view; });
   window.scrollTo({ top: 0, behavior: "smooth" });
+  recordToolUse(view);
   if (view === "quiz") renderQuizList();
   if (view === "riddle") startRiddles();
   if (view === "friend") startFriend();
@@ -27,6 +28,52 @@ document.addEventListener("click", (e) => {
   const nav = e.target.closest("[data-nav]");
   if (nav) { e.preventDefault(); show(nav.dataset.nav); }
 });
+
+/* ---------- Tool usage counts (how many people played each tool) ----------
+   Anonymous counter only: no name, no personal data is sent.
+   Each browser counts once per tool, so the number means people, not clicks. */
+const HK_TOOLS = ["quiz", "love", "name", "riddle", "friend"];
+const HK_RPC = "https://rmagavbbldewnxnndafv.supabase.co/rest/v1/rpc/";
+const HK_KEY = "sb_publishable_PeJZtl7FSE0XG-HGMeE4Kg__-tlqija";
+const bnNum = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+const toolCounts = {};
+function renderToolCounts() {
+  document.querySelectorAll("[data-users]").forEach((el) => {
+    const n = toolCounts[el.dataset.users];
+    el.textContent = typeof n === "number" ? `👥 ${bnNum(n)} জন খেলেছে` : "";
+  });
+}
+async function hkRpc(fn, body) {
+  const r = await fetch(HK_RPC + fn, {
+    method: "POST",
+    headers: { apikey: HK_KEY, Authorization: "Bearer " + HK_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(body || {}),
+  });
+  if (!r.ok) throw new Error("count failed");
+  return r.json();
+}
+async function loadToolCounts() {
+  try {
+    const rows = await hkRpc("hashikhela_tool_counts");
+    rows.forEach((row) => { toolCounts[row.tool] = Number(row.uses); });
+    renderToolCounts();
+  } catch (_) { /* counts are decoration; never break the games */ }
+}
+async function recordToolUse(view) {
+  if (!HK_TOOLS.includes(view)) return;
+  const flag = "hk_used_" + view;
+  try {
+    if (localStorage.getItem(flag)) return;
+    localStorage.setItem(flag, "1");
+  } catch (_) { return; }
+  try {
+    const n = await hkRpc("hashikhela_use_tool", { p_tool: view });
+    if (typeof n === "number") { toolCounts[view] = n; renderToolCounts(); }
+  } catch (_) {
+    try { localStorage.removeItem(flag); } catch (_) {}
+  }
+}
+loadToolCounts();
 
 /* ---------- Share helpers ---------- */
 function shareRow(text, url) {

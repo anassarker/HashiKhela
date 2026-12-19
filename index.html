@@ -53,30 +53,35 @@
         <span class="gc-emoji">🧠</span>
         <strong id="cardQuizTitle">মজার কুইজ</strong>
         <small>প্রাণী, খাবার, শহর, সুপারহিরো, প্রেম, ভ্রমণ... হাজারটা মজার টেস্ট!</small>
+        <span class="gc-users" data-users="quiz"></span>
         <span class="gc-play">খেলো ▶</span>
       </button>
       <button class="game-card g2" data-nav="love" type="button">
         <span class="gc-emoji">❤️</span>
         <strong>লাভ ক্যালকুলেটর</strong>
         <small>দুই নাম দিলেই প্রেমের শতাংশ বেরিয়ে আসবে</small>
+        <span class="gc-users" data-users="love"></span>
         <span class="gc-play">খেলো ▶</span>
       </button>
       <button class="game-card g3" data-nav="name" type="button">
         <span class="gc-emoji">✨</span>
         <strong>নামের গোপন টেস্ট</strong>
         <small>তোমার নাম বলবে তোমার স্বভাব, লাকি নম্বর আর আজকের ভাগ্য</small>
+        <span class="gc-users" data-users="name"></span>
         <span class="gc-play">খেলো ▶</span>
       </button>
       <button class="game-card g5" data-nav="riddle" type="button">
         <span class="gc-emoji">🧩</span>
         <strong id="cardRiddleTitle">মজার ধাঁধা</strong>
         <small>ধাঁধার উত্তর বের করো, স্কোর জমাও, বন্ধুদের চ্যালেঞ্জ করো</small>
+        <span class="gc-users" data-users="riddle"></span>
         <span class="gc-play">খেলো ▶</span>
       </button>
       <button class="game-card g4" data-nav="friend" type="button">
         <span class="gc-emoji">👯</span>
         <strong>বন্ধু টেস্ট</strong>
         <small>নিজের কুইজ বানিয়ে লিংক পাঠাও, দেখো বন্ধুরা কত স্কোর করে</small>
+        <span class="gc-users" data-users="friend"></span>
         <span class="gc-play">খেলো ▶</span>
       </button>
     </div>
@@ -88,6 +93,7 @@
   <section id="view-quiz" class="view" hidden>
     <div class="panel">
       <h2>🧠 মজার কুইজ</h2>
+      <p class="tool-users" data-users="quiz"></p>
       <div id="quizBox"></div>
     </div>
   </section>
@@ -96,6 +102,7 @@
   <section id="view-love" class="view" hidden>
     <div class="panel">
       <h2>❤️ লাভ ক্যালকুলেটর</h2>
+      <p class="tool-users" data-users="love"></p>
       <p class="sub">দুজনের নাম লেখো, প্রেমের শতাংশ দেখো!</p>
       <label>তোমার নাম</label>
       <input id="loveName1" type="text" maxlength="40" placeholder="যেমন: রাহিম">
@@ -111,6 +118,7 @@
   <section id="view-name" class="view" hidden>
     <div class="panel">
       <h2>✨ নামের গোপন টেস্ট</h2>
+      <p class="tool-users" data-users="name"></p>
       <p class="sub">নাম লিখলেই জানতে পারবে তোমার স্বভাব, লাকি নম্বর, লাকি রং আর আজকের ভাগ্য।</p>
       <label>তোমার নাম</label>
       <input id="nameInput" type="text" maxlength="40" placeholder="যেমন: হেক্সা">
@@ -123,6 +131,7 @@
   <section id="view-riddle" class="view" hidden>
     <div class="panel">
       <h2>🧩 মজার ধাঁধা</h2>
+      <p class="tool-users" data-users="riddle"></p>
       <div id="riddleBox"></div>
     </div>
   </section>
@@ -131,6 +140,7 @@
   <section id="view-friend" class="view" hidden>
     <div class="panel">
       <h2>👯 বন্ধু টেস্ট</h2>
+      <p class="tool-users" data-users="friend"></p>
       <div id="friendBox"></div>
     </div>
   </section>
@@ -138,7 +148,7 @@
 
 <footer>
   <p>HashiKhela · হাসিখেলা · বাংলাদেশের জন্য মজার ওয়েবসাইট 🇧🇩</p>
-  <p class="foot-small">সব টেস্ট শুধুই বিনোদনের জন্য। তোমার তথ্য সার্ভারে যায় না, সব হিসাব তোমার ফোনেই হয়।</p>
+  <p class="foot-small">সব টেস্ট শুধুই বিনোদনের জন্য। তোমার নাম বা তথ্য সার্ভারে যায় না, সব হিসাব তোমার ফোনেই হয়। শুধু কোন টুল কতজন খেলল সেই সংখ্যাটা গোনা হয়।</p>
 </footer>
 
 <div id="toast" class="toast" hidden></div>

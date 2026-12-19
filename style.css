@@ -119,3 +119,7 @@ footer p{margin:4px 0}
 .love-note{background:rgba(255,255,255,.22);border:2px dashed rgba(255,255,255,.65);border-radius:16px;
   padding:16px 18px;margin:16px auto 4px;max-width:480px;font-size:18px;line-height:1.6;font-weight:600}
 .love-note-label{font-size:13px;letter-spacing:1px;opacity:.9;font-weight:800;margin-bottom:6px}
+.gc-users{margin-top:10px;background:rgba(0,0,0,.18);align-self:flex-start;border-radius:999px;padding:4px 14px;font-weight:700;font-size:14px}
+.gc-users:empty{display:none}
+.tool-users{margin:-4px 0 14px;font-weight:700;opacity:.75}
+.tool-users:empty{display:none}
