@@ -314,7 +314,16 @@ $("loveBtn").addEventListener("click", () => {
   const n1 = $("loveName1").value.trim(), n2 = $("loveName2").value.trim();
   if (!n1 || !n2) return toast("দুজনের নামই লেখো ❤️");
   const key = [n1.toLowerCase(), n2.toLowerCase()].sort().join("+");
-  const pct = 42 + (hashCode(key) % 58); // 42-99, always hopeful
+  // Match first name with first name and last name with last name, then combine
+  const parts = (n) => n.trim().split(/\s+/);
+  const p1 = parts(n1), p2 = parts(n2);
+  const partPct = (a, b) => 42 + (hashCode([a.toLowerCase(), b.toLowerCase()].sort().join("+")) % 58);
+  const firstPct = partPct(p1[0], p2[0]);
+  const hasLast = p1.length > 1 && p2.length > 1;
+  const lastPct = hasLast ? partPct(p1[p1.length - 1], p2[p2.length - 1]) : null;
+  const pct = hasLast ? Math.round((firstPct + lastPct) / 2) : 42 + (hashCode(key) % 58); // 42-99, always hopeful
+  const bnL = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
+  const breakdown = hasLast ? `<p style="opacity:.92">নামের প্রথম অংশের মিল ${bnL(firstPct)}% · শেষ অংশের মিল ${bnL(lastPct)}%</p>` : "";
   const msg = pct >= 90 ? "ওয়াও! এ তো সিনেমার মতো জুটি! 💞" :
               pct >= 75 ? "দারুণ মিল! একসাথে থাকলে হাসি থামবে না 😍" :
               pct >= 60 ? "ভালোই মিল আছে, একটু যত্ন নিলেই জমে যাবে 🥰" :
@@ -325,6 +334,7 @@ $("loveBtn").addEventListener("click", () => {
   $("loveResult").innerHTML = `<div class="result-card" style="background:linear-gradient(140deg,#ff4d7e,#b04dff)">
       <p><strong>${esc(n1)}</strong> 💘 <strong>${esc(n2)}</strong></p>
       <div class="result-big">${pct}%</div>
+      ${breakdown}
       <div style="font-size:26px">${hearts}</div>
       <p>${msg}</p>
       <div class="love-note"><div class="love-note-label">💌 প্রেমের লাইন</div><span id="loveNoteText">${note}</span></div>
