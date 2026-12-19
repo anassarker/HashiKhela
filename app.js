@@ -320,10 +320,18 @@ $("loveBtn").addEventListener("click", () => {
   const partPct = (a, b) => 42 + (hashCode([a.toLowerCase(), b.toLowerCase()].sort().join("+")) % 58);
   const firstPct = partPct(p1[0], p2[0]);
   const hasLast = p1.length > 1 && p2.length > 1;
-  const lastPct = hasLast ? partPct(p1[p1.length - 1], p2[p2.length - 1]) : null;
+  // Akter/Begum/Mrs/Miss type endings count as the same kind of name;
+  // family names like Islam, Sarkar, Chowdhury are matched and shown separately.
+  const TITLE_GROUP = ["akter","begum","begom","khatun","bibi","mrs","miss","ms","mises","আক্তার","বেগম","খাতুন","বিবি","মিসেস","মিস"];
+  const SURNAMES = [...TITLE_GROUP,"islam","sarkar","chowdhury","rahman","hossain","ahmed","ali","khan","uddin","sheikh","shekh","mia","miah","talukder","biswas","das","paul","barua","ইসলাম","সরকার","চৌধুরী","রহমান","হোসেন","আহমেদ","আলী","খান","উদ্দিন","শেখ","মিয়া","তালুকদার","বিশ্বাস","দাস"];
+  const lastToken = (p) => p[p.length - 1].toLowerCase().replace(/[^\p{L}]/gu, "");
+  const lt1 = hasLast ? lastToken(p1) : "", lt2 = hasLast ? lastToken(p2) : "";
+  const sameTitle = hasLast && TITLE_GROUP.includes(lt1) && TITLE_GROUP.includes(lt2);
+  const lastPct = !hasLast ? null : sameTitle ? 96 : partPct(lt1, lt2);
+  const lastLabel = SURNAMES.includes(lt1) || SURNAMES.includes(lt2) ? "পদবির মিল" : "শেষ অংশের মিল";
   const pct = hasLast ? Math.round((firstPct + lastPct) / 2) : 42 + (hashCode(key) % 58); // 42-99, always hopeful
   const bnL = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
-  const breakdown = hasLast ? `<p style="opacity:.92">নামের প্রথম অংশের মিল ${bnL(firstPct)}% · শেষ অংশের মিল ${bnL(lastPct)}%</p>` : "";
+  const breakdown = hasLast ? `<p style="opacity:.92">নামের প্রথম অংশের মিল ${bnL(firstPct)}% · ${lastLabel} ${bnL(lastPct)}%</p>` : "";
   const msg = pct >= 90 ? "ওয়াও! এ তো সিনেমার মতো জুটি! 💞" :
               pct >= 75 ? "দারুণ মিল! একসাথে থাকলে হাসি থামবে না 😍" :
               pct >= 60 ? "ভালোই মিল আছে, একটু যত্ন নিলেই জমে যাবে 🥰" :
