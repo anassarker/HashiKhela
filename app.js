@@ -266,18 +266,18 @@ document.addEventListener("click", (e) => {
 /* ---------- Riddles ---------- */
 let riddleOrder = [], riddleIdx = 0, riddleRight = 0, riddleSeen = 0, riddleRevealed = false;
 function startRiddles() {
-  riddleOrder = RIDDLES.map((_, i) => i).sort(() => Math.random() - 0.5);
+  riddleOrder = RIDDLES.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 10); // 10 riddles per game
   riddleIdx = 0; riddleRight = 0; riddleSeen = 0;
   renderRiddle();
 }
 function renderRiddle() {
   const box = $("riddleBox");
   if (riddleIdx >= riddleOrder.length) {
-    const text = `আমি হাসিখেলার ধাঁধায় ${RIDDLES.length}টার মধ্যে ${riddleRight}টা পেরেছি! তুমি কয়টা পারবে? 🧩`;
+    const text = `আমি হাসিখেলার ধাঁধায় ১০টার মধ্যে ${riddleRight}টা পেরেছি! তুমি কয়টা পারবে? 🧩`;
     box.innerHTML = `<div class="result-card" style="background:linear-gradient(140deg,#2563eb,#00a896)">
         <div class="r-emoji">🏆</div><h3>সব ধাঁধা শেষ!</h3>
-        <div class="result-big">${riddleRight}/${RIDDLES.length}</div>
-        <p>${riddleRight >= 45 ? "তুমি ধাঁধার রাজা/রানি! 👑" : riddleRight >= 30 ? "দারুণ বুদ্ধি তোমার! 😍" : riddleRight >= 15 ? "ভালোই পারো, আরেকবার চেষ্টা করো 😄" : "আবার খেললেই ভালো হবে! 💪"}</p>
+        <div class="result-big">${riddleRight}/১০</div>
+        <p>${riddleRight >= 8 ? "তুমি ধাঁধার রাজা/রানি! 👑" : riddleRight >= 6 ? "দারুণ বুদ্ধি তোমার! 😍" : riddleRight >= 4 ? "ভালোই পারো, আরেকবার চেষ্টা করো 😄" : "আবার খেললেই ভালো হবে! 💪"}</p>
         ${shareRow(text)}
       </div>
       <div style="text-align:center"><button class="again-btn" type="button" id="riddleAgain">আবার খেলো ↻</button></div>`;
@@ -288,10 +288,10 @@ function renderRiddle() {
   const [q, a] = RIDDLES[riddleOrder[riddleIdx]];
   box.innerHTML = `
     <div class="riddle-score">
-      <span>🧩 ধাঁধা ${riddleIdx + 1} / ${RIDDLES.length}</span>
+      <span>🧩 ধাঁধা ${riddleIdx + 1} / ১০</span>
       <span>✅ পেরেছো: ${riddleRight}</span>
     </div>
-    <div class="progress"><div style="width:${(riddleIdx / RIDDLES.length) * 100}%"></div></div>
+    <div class="progress"><div style="width:${(riddleIdx / riddleOrder.length) * 100}%"></div></div>
     <div class="riddle-q">${q}</div>
     <div id="riddleAnswer"></div>
     <button class="big-btn teal" type="button" id="revealBtn">উত্তর দেখাও 👀</button>`;
@@ -528,7 +528,7 @@ if (new URLSearchParams(location.search).get("bondhu")) show("friend");
   const total = 21 + GENERATED_QUIZZES.length;
   const set = (id, text) => { const el = $(id); if (el) el.textContent = text; };
   set("statQuiz", "🧠 মজার কুইজ");
-  set("statRiddle", `🧩 ${bn(RIDDLES.length)}টা ধাঁধা`);
+  set("statRiddle", "🧩 মজার ধাঁধা");
   set("cardQuizTitle", "মজার কুইজ");
-  set("cardRiddleTitle", `মজার ধাঁধা (${bn(RIDDLES.length)}টা!)`);
+  set("cardRiddleTitle", "মজার ধাঁধা");
 })();
