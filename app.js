@@ -327,7 +327,13 @@ $("loveBtn").addEventListener("click", () => {
   const lastToken = (p) => p[p.length - 1].toLowerCase().replace(/[^\p{L}]/gu, "");
   const lt1 = hasLast ? lastToken(p1) : "", lt2 = hasLast ? lastToken(p2) : "";
   const sameTitle = hasLast && TITLE_GROUP.includes(lt1) && TITLE_GROUP.includes(lt2);
-  const lastPct = !hasLast ? null : sameTitle ? 96 : partPct(lt1, lt2);
+  // Goshthi/family names (Islam, Sarkar, Chowdhury...) identify the person:
+  // same family name matches high, different family names count as different.
+  const bothSurnames = hasLast && SURNAMES.includes(lt1) && SURNAMES.includes(lt2) && !sameTitle;
+  const lastPct = !hasLast ? null
+    : sameTitle || lt1 === lt2 ? 96
+    : bothSurnames ? 42 + (hashCode([lt1, lt2].sort().join("+")) % 14)
+    : partPct(lt1, lt2);
   const lastLabel = SURNAMES.includes(lt1) || SURNAMES.includes(lt2) ? "পদবির মিল" : "শেষ অংশের মিল";
   const pct = hasLast ? Math.round((firstPct + lastPct) / 2) : 42 + (hashCode(key) % 58); // 42-99, always hopeful
   const bnL = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
