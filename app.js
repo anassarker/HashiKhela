@@ -313,31 +313,20 @@ function renderRiddle() {
 $("loveBtn").addEventListener("click", () => {
   const n1 = $("loveName1").value.trim(), n2 = $("loveName2").value.trim();
   if (!n1 || !n2) return toast("দুজনের নামই লেখো ❤️");
-  const key = [n1.toLowerCase(), n2.toLowerCase()].sort().join("+");
-  // Match first name with first name and last name with last name, then combine
-  const parts = (n) => n.trim().split(/\s+/);
-  const p1 = parts(n1), p2 = parts(n2);
-  const partPct = (a, b) => 42 + (hashCode([a.toLowerCase(), b.toLowerCase()].sort().join("+")) % 58);
-  const firstPct = partPct(p1[0], p2[0]);
-  const hasLast = p1.length > 1 && p2.length > 1;
-  // Akter/Begum/Mrs/Miss type endings count as the same kind of name;
-  // family names like Islam, Sarkar, Chowdhury are matched and shown separately.
-  const TITLE_GROUP = ["akter","begum","begom","khatun","bibi","mrs","miss","ms","mises","আক্তার","বেগম","খাতুন","বিবি","মিসেস","মিস"];
-  const SURNAMES = [...TITLE_GROUP,"islam","sarkar","chowdhury","rahman","hossain","ahmed","ali","khan","uddin","sheikh","shekh","mia","miah","talukder","biswas","das","paul","barua","ইসলাম","সরকার","চৌধুরী","রহমান","হোসেন","আহমেদ","আলী","খান","উদ্দিন","শেখ","মিয়া","তালুকদার","বিশ্বাস","দাস"];
-  const lastToken = (p) => p[p.length - 1].toLowerCase().replace(/[^\p{L}]/gu, "");
-  const lt1 = hasLast ? lastToken(p1) : "", lt2 = hasLast ? lastToken(p2) : "";
-  const sameTitle = hasLast && TITLE_GROUP.includes(lt1) && TITLE_GROUP.includes(lt2);
-  // Goshthi/family names (Islam, Sarkar, Chowdhury...) identify the person:
-  // same family name matches high, different family names count as different.
-  const bothSurnames = hasLast && SURNAMES.includes(lt1) && SURNAMES.includes(lt2) && !sameTitle;
-  const lastPct = !hasLast ? null
-    : sameTitle || lt1 === lt2 ? 96
-    : bothSurnames ? 42 + (hashCode([lt1, lt2].sort().join("+")) % 14)
-    : partPct(lt1, lt2);
-  const lastLabel = SURNAMES.includes(lt1) || SURNAMES.includes(lt2) ? "পদবির মিল" : "শেষ অংশের মিল";
-  const pct = hasLast ? Math.round((firstPct + lastPct) / 2) : 42 + (hashCode(key) % 58); // 42-99, always hopeful
-  const bnL = (n) => String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]);
-  const breakdown = hasLast ? `<p style="opacity:.92">নামের প্রথম অংশের মিল ${bnL(firstPct)}% · ${lastLabel} ${bnL(lastPct)}%</p>` : "";
+  // Same person with just a podobi/title added (Sumaiya vs Sumaiya Akter,
+  // Rahim vs Rahim Islam) must give the same percent and the same note:
+  // strip known surname/title words and match on the core name only.
+  const TITLE_WORDS = ["akter","begum","begom","khatun","bibi","mrs","miss","ms","mises","mr","আক্তার","বেগম","খাতুন","বিবি","মিসেস","মিস"];
+  const PODOBI = [...TITLE_WORDS,"islam","sarkar","chowdhury","rahman","hossain","ahmed","ali","khan","uddin","sheikh","shekh","mia","miah","talukder","biswas","das","paul","barua","ইসলাম","সরকার","চৌধুরী","রহমান","হোসেন","আহমেদ","আলী","খান","উদ্দিন","শেখ","মিয়া","তালুকদার","বিশ্বাস","দাস"];
+  const clean = (t) => t.toLowerCase().replace(/[^\p{L}]/gu, "");
+  const coreName = (n) => {
+    let t = n.trim().split(/\s+/);
+    while (t.length > 1 && TITLE_WORDS.includes(clean(t[0]))) t = t.slice(1);
+    while (t.length > 1 && PODOBI.includes(clean(t[t.length - 1]))) t = t.slice(0, -1);
+    return t.join(" ").toLowerCase();
+  };
+  const key = [coreName(n1), coreName(n2)].sort().join("+");
+  const pct = 42 + (hashCode(key) % 58); // 42-99, always hopeful
   const msg = pct >= 90 ? "ওয়াও! এ তো সিনেমার মতো জুটি! 💞" :
               pct >= 75 ? "দারুণ মিল! একসাথে থাকলে হাসি থামবে না 😍" :
               pct >= 60 ? "ভালোই মিল আছে, একটু যত্ন নিলেই জমে যাবে 🥰" :
